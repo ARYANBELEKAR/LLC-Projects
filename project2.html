@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Playlist Manager</title>
+
+<style>
+/* ===== BACKGROUND ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    padding: 25px;
+    border-radius: 15px;
+    width: 420px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+/* ===== INPUTS ===== */
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+/* ===== BUTTON ===== */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* ===== PLAYLIST ===== */
+ul {
+    list-style: none;
+    padding: 0;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+li {
+    background: rgba(255,255,255,0.5);
+    margin: 5px 0;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+/* ===== FAVORITE ===== */
+.favorite {
+    color: red;
+    font-weight: bold;
+}
+
+/* ===== LINK STYLE ===== */
+a {
+    color: blue;
+    text-decoration: none;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🎵 Playlist Manager</h2>
+
+    <!-- INPUTS -->
+    <input type="text" id="title" placeholder="Song Title">
+    <input type="text" id="artist" placeholder="Artist Name">
+
+    <!-- NEW: SONG LINK INPUT -->
+    <input type="text" id="link" placeholder="Paste Song Link (YouTube/MP3)">
+
+    <!-- BUTTONS -->
+    <button onclick="addSong()">➕ Add Song</button>
+    <button onclick="shufflePlaylist()">🔀 Shuffle Playlist</button>
+
+    <!-- SEARCH -->
+    <input type="text" id="search" placeholder="Search song/artist" onkeyup="searchSong()">
+
+    <!-- PLAYLIST -->
+    <ul id="playlist"></ul>
+
+    <!-- SAVE -->
+    <button onclick="savePlaylist()">💾 Save Playlist</button>
+</div>
+
+<script>
+// ===== PLAYLIST ARRAY =====
+let playlist = [];
+
+// ===== ADD SONG =====
+function addSong() {
+    let title = document.getElementById("title").value;
+    let artist = document.getElementById("artist").value;
+    let link = document.getElementById("link").value;
+
+    if (title === "" || artist === "" || link === "") {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    // STORE SONG OBJECT
+    playlist.push({
+        title: title,
+        artist: artist,
+        link: link,
+        favorite: false
+    });
+
+    displayPlaylist();
+
+    // CLEAR INPUTS
+    document.getElementById("title").value = "";
+    document.getElementById("artist").value = "";
+    document.getElementById("link").value = "";
+}
+
+// ===== DISPLAY PLAYLIST =====
+function displayPlaylist(list = playlist) {
+    let ul = document.getElementById("playlist");
+    ul.innerHTML = "";
+
+    list.forEach((song, index) => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+            <b>${song.title}</b> - ${song.artist}
+            <br>
+            <!-- CLICK TO OPEN SONG -->
+            <a href="${song.link}" target="_blank">▶ Play Song</a>
+            <br>
+            <button onclick="toggleFavorite(${index})">❤️ Favorite</button>
+        `;
+
+        if (song.favorite) {
+            li.classList.add("favorite");
+        }
+
+        ul.appendChild(li);
+    });
+}
+
+// ===== SEARCH =====
+function searchSong() {
+    let query = document.getElementById("search").value.toLowerCase();
+
+    let filtered = playlist.filter(song =>
+        song.title.toLowerCase().includes(query) ||
+        song.artist.toLowerCase().includes(query)
+    );
+
+    displayPlaylist(filtered);
+}
+
+// ===== SHUFFLE =====
+function shufflePlaylist() {
+    playlist.sort(() => Math.random() - 0.5);
+    displayPlaylist();
+}
+
+// ===== FAVORITE =====
+function toggleFavorite(index) {
+    playlist[index].favorite = !playlist[index].favorite;
+    displayPlaylist();
+}
+
+// ===== SAVE =====
+function savePlaylist() {
+    let data = JSON.stringify(playlist, null, 2);
+
+    let blob = new Blob([data], { type: "application/json" });
+    let link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = "playlist.json";
+    link.click();
+}
+</script>
+
+</body>
+</html>
